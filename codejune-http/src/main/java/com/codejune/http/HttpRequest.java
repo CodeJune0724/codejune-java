@@ -34,7 +34,7 @@ public final class HttpRequest {
 
     private boolean redirect = false;
 
-    private boolean trustAllCertificate = false;
+    private List<String> SPKIPinning = new ArrayList<>();
 
     private static final int DEFAULT_TIMEOUT = 30_000;
 
@@ -211,12 +211,12 @@ public final class HttpRequest {
         return this;
     }
 
-    public boolean isTrustAllCertificate() {
-        return this.trustAllCertificate;
+    public List<String> getSPKIPinning() {
+        return this.SPKIPinning;
     }
 
-    public HttpRequest setTrustAllCertificate(boolean trustAllCertificate) {
-        this.trustAllCertificate = trustAllCertificate;
+    public HttpRequest setSPKIPinning(List<String> SPKIPinning) {
+        this.SPKIPinning = SPKIPinning;
         return this;
     }
 

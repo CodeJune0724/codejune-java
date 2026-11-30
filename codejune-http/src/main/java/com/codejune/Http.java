@@ -11,9 +11,7 @@ import com.codejune.http.Header;
 import com.codejune.http.HttpRequest;
 import com.codejune.http.HttpResponse;
 import com.codejune.http.Type;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
+import javax.net.ssl.*;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -26,19 +24,11 @@ import java.net.http.HttpClient;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.security.SecureRandom;
+import java.security.*;
+import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Iterator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
@@ -285,10 +275,11 @@ public final class Http {
      * */
     private static HttpClient client(HttpRequest request) {
         Proxy proxy = request.getProxy();
+        List<String> spkiPinning = request.getSPKIPinning();
         String key = (proxy == null ? "" : String.valueOf(proxy.address()))
                 + "|" + request.getConnectTimeout()
                 + "|" + request.isRedirect()
-                + "|" + request.isTrustAllCertificate();
+                + "|" + (spkiPinning == null ? "" : String.valueOf(spkiPinning));
         return CLIENT_MAP.computeIfAbsent(key, _ -> buildClient(request));
     }
 
@@ -325,8 +316,12 @@ public final class Http {
                 public void connectFailed(URI uri, SocketAddress sa, IOException ioe) {}
             });
         }
-        if (request.isTrustAllCertificate()) {
+        List<String> spkiPinning = request.getSPKIPinning();
+        if (spkiPinning == null) {
             builder.sslContext(trustAllContext());
+        }
+        else if (!ObjectUtil.isEmpty(spkiPinning)) {
+            builder.sslContext(SPKIPinningSSLContext(spkiPinning));
         }
         return builder.build();
     }
@@ -364,6 +359,111 @@ public final class Http {
             }
         }
         return result;
+    }
+
+    /**
+     * SPKI pinning
+     *
+     * @param spkiPinning spkiPinning
+     *
+     * @return SSLContext
+     */
+    private static SSLContext SPKIPinningSSLContext(List<String> spkiPinning) {
+        if (spkiPinning == null || spkiPinning.isEmpty()) {
+            throw new BaseException("spkiPinning must not be null or empty");
+        }
+        final Set<String> pins = new HashSet<>();
+        for (String p : spkiPinning) {
+            if (p == null || p.isBlank()) {
+                continue;
+            }
+            String normalized = p.startsWith("sha256/") ? p.substring("sha256/".length()) : p;
+            pins.add(normalized);
+        }
+        if (pins.isEmpty()) {
+            throw new BaseException("spkiPinning contains no valid pin");
+        }
+        try {
+            TrustManagerFactory tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+            tmf.init((KeyStore) null);
+            X509ExtendedTrustManager defaultTm = null;
+            for (TrustManager tm : tmf.getTrustManagers()) {
+                if (tm instanceof X509ExtendedTrustManager) {
+                    defaultTm = (X509ExtendedTrustManager) tm;
+                    break;
+                }
+            }
+            if (defaultTm == null) {
+                throw new BaseException("No X509ExtendedTrustManager available on this JVM");
+            }
+            final X509ExtendedTrustManager delegate = defaultTm;
+            X509ExtendedTrustManager pinningTm = new X509ExtendedTrustManager() {
+                @Override
+                public void checkClientTrusted(X509Certificate[] chain, String authType, Socket socket)
+                        throws CertificateException {
+                    delegate.checkClientTrusted(chain, authType, socket);
+                }
+                @Override
+                public void checkClientTrusted(X509Certificate[] chain, String authType, SSLEngine engine)
+                        throws CertificateException {
+                    delegate.checkClientTrusted(chain, authType, engine);
+                }
+                @Override
+                public void checkClientTrusted(X509Certificate[] chain, String authType)
+                        throws CertificateException {
+                    delegate.checkClientTrusted(chain, authType);
+                }
+                @Override
+                public void checkServerTrusted(X509Certificate[] chain, String authType, SSLEngine engine)
+                        throws CertificateException {
+                    delegate.checkServerTrusted(chain, authType, engine);
+                    verifySpkiPins(chain, pins);
+                }
+                @Override
+                public void checkServerTrusted(X509Certificate[] chain, String authType, Socket socket)
+                        throws CertificateException {
+                    delegate.checkServerTrusted(chain, authType, socket);
+                    verifySpkiPins(chain, pins);
+                }
+                @Override
+                public void checkServerTrusted(X509Certificate[] chain, String authType)
+                        throws CertificateException {
+                    delegate.checkServerTrusted(chain, authType);
+                    verifySpkiPins(chain, pins);
+                }
+                @Override
+                public X509Certificate[] getAcceptedIssuers() {
+                    return delegate.getAcceptedIssuers();
+                }
+            };
+            SSLContext sslContext = SSLContext.getInstance("TLS");
+            sslContext.init(null, new TrustManager[]{pinningTm}, null);
+            return sslContext;
+        } catch (GeneralSecurityException e) {
+            throw new BaseException("Failed to build SPKI pinning SSLContext");
+        }
+    }
+
+    private static void verifySpkiPins(X509Certificate[] chain, Set<String> pins) {
+        if (chain == null || chain.length == 0) {
+            throw new BaseException("Empty server certificate chain");
+        }
+        try {
+            MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+            for (X509Certificate cert : chain) {
+                byte[] spki = cert.getPublicKey().getEncoded();
+                String hash = Base64.getEncoder().encodeToString(sha256.digest(spki));
+                byte[] hashBytes = hash.getBytes(StandardCharsets.US_ASCII);
+                for (String pin : pins) {
+                    if (MessageDigest.isEqual(hashBytes, pin.getBytes(StandardCharsets.US_ASCII))) {
+                        return;
+                    }
+                }
+            }
+        } catch (NoSuchAlgorithmException e) {
+            throw new BaseException("SHA-256 not available");
+        }
+        throw new BaseException("verification failed for host");
     }
 
     /**
