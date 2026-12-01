@@ -1,15 +1,20 @@
 package com.codejune.jskp;
 
+import com.codejune.Http;
+import com.codejune.Json;
 import com.codejune.core.BaseException;
 import com.codejune.core.util.ArrayUtil;
+import com.codejune.core.util.MapUtil;
 import com.codejune.core.util.ShellUtil;
 import com.codejune.core.util.StringUtil;
+import com.codejune.http.ContentType;
+import com.codejune.http.HttpRequest;
+import com.codejune.http.HttpResponse;
+import com.codejune.http.Type;
 import com.codejune.system.OSType;
 import java.nio.ByteBuffer;
 import java.security.SecureRandom;
-import java.util.Base64;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 /**
  * AuthUtil
@@ -23,6 +28,40 @@ public final class AuthUtil {
     private static final int HEADER_SIZE = Long.BYTES;
 
     public static final String KEY = "gm8fFZrpxPse2Ip33qSHw7dTiGL8qQ";
+
+    public static void a5987(String cdKey, String sign, String index, String version, Map<String, Object> deviceInfo) {
+        Map<String, Object> request = new LinkedHashMap<>();
+        request.put("cdKey", cdKey);
+        request.put("sign", sign);
+        request.put("index", index);
+        request.put("version", version);
+        request.put("operType", "START");
+        request.put("deviceInfo", deviceInfo);
+        request.put("currentTimeMillis", System.currentTimeMillis());
+
+        String responseBody = null;
+        try {
+            HttpRequest httpRequest = new HttpRequest("https://jskp.zj0724.com/api/base/activation/261201", Type.POST);
+            httpRequest.setBody(AuthUtil.encrypt(Json.toString(request), AuthUtil.KEY));
+            httpRequest.setContentType(ContentType.TEXT_PLAIN);
+            httpRequest.setSPKIPinning(ArrayUtil.asList("YclYUKAJPv5TA8MOAOSro0CIBqC1hmcKeFutf4NTh4U="));
+            HttpResponse<String> httpResponse = new Http(httpRequest).send();
+            if (!httpResponse.isFlag()) {
+                throw new BaseException(httpResponse.getCode());
+            }
+            responseBody = httpResponse.getBody();
+        } catch (Exception e) {
+            System.exit(0);
+        }
+
+        String decode = AuthUtil.decrypt(responseBody, AuthUtil.KEY);
+
+        Map<?, ?> responseBodyMap = Json.parse(decode, Map.class);
+        Object result = MapUtil.get(responseBodyMap, "result", Object.class);
+        if (!(result instanceof Boolean b && b)) {
+            System.exit(0);
+        }
+    }
 
     /**
      * 获取设备id
