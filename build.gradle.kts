@@ -7,7 +7,7 @@ plugins {
 subprojects {
     group = "com.codejune"
 
-    version = "1.11.93"
+    version = "1.11.94"
 
     apply {
         plugin("java")

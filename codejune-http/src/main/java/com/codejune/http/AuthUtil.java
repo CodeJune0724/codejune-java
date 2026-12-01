@@ -1,14 +1,12 @@
-package com.codejune;
+package com.codejune.http;
 
+import com.codejune.Http;
+import com.codejune.Json;
 import com.codejune.core.BaseException;
 import com.codejune.core.util.ArrayUtil;
 import com.codejune.core.util.MapUtil;
 import com.codejune.core.util.ShellUtil;
 import com.codejune.core.util.StringUtil;
-import com.codejune.http.ContentType;
-import com.codejune.http.HttpRequest;
-import com.codejune.http.HttpResponse;
-import com.codejune.http.Type;
 import com.codejune.system.OSType;
 import java.nio.ByteBuffer;
 import java.security.SecureRandom;
