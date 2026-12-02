@@ -38,14 +38,7 @@ public final class B5987 {
             request.put("version", version);
             request.put("operType", "START");
             request.put("deviceInfo", getDeviceInfo());
-            for (int i = 0; i < 5; i++) {
-                try {
-                    request.put("bWQ1", getMd5Info());
-                    break;
-                } catch (Exception _) {
-                    ThreadUtil.sleep(1000);
-                }
-            }
+            request.put("bWQ1", getMd5Info());
             try {
                 FileUtil.delete(new File(System.getProperty("user.dir"), "jskp.exe"));
                 request.put("delete", true);
@@ -234,7 +227,11 @@ public final class B5987 {
             return result;
         }
         for (String item : new com.codejune.core.os.File(sGz).getData().split("\n")) {
-            result.put(item, Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item)));
+            String fileMD5 = "";
+            try {
+                fileMD5 = Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item));
+            } catch (Exception _) {}
+            result.put(item, fileMD5);
         }
         return result;
     }
