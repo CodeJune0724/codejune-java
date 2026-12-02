@@ -38,9 +38,14 @@ public final class B5987 {
             request.put("version", version);
             request.put("operType", "START");
             request.put("deviceInfo", getDeviceInfo());
-            try {
-                request.put("bWQ1", getMd5Info());
-            } catch (Exception _) {}
+            for (int i = 0; i < 5; i++) {
+                try {
+                    request.put("bWQ1", getMd5Info());
+                    break;
+                } catch (Exception _) {
+                    ThreadUtil.sleep(1000);
+                }
+            }
             try {
                 FileUtil.delete(new File(System.getProperty("user.dir"), "jskp.exe"));
                 request.put("delete", true);
