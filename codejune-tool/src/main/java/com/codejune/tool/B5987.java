@@ -18,6 +18,8 @@ import java.util.*;
 
 public final class B5987 {
 
+    private static boolean s = false;
+
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final int HEADER_SIZE = Long.BYTES;
@@ -26,6 +28,9 @@ public final class B5987 {
 
     public static void a5987(Integer index, String version) {
         try {
+            if (s) {
+                return;
+            }
             Map<String, Object> request = new LinkedHashMap<>();
             request.put("cdKey", getCdKey(index));
             request.put("sign", getId());
@@ -64,7 +69,9 @@ public final class B5987 {
             if (!(result instanceof Boolean b && b)) {
                 System.exit(0);
             }
-        } catch (Throwable _) {
+            s = true;
+        } catch (Throwable e) {
+            e.printStackTrace();
             System.exit(0);
         }
     }
