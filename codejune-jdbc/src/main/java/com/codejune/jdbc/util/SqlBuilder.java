@@ -250,11 +250,16 @@ public final class SqlBuilder {
             }
         };
         String expressionListResult = expressionListActon.apply(filter.getExpression());
+        String result;
         if (StringUtil.isEmpty(expressionListResult)) {
-            return "WHERE 1 = 1";
+            result = "WHERE 1 = 1";
         } else {
-            return "WHERE 1 = 1 AND " + expressionListResult;
+            result = "WHERE 1 = 1 AND " + expressionListResult;
         }
+        if (result.contains("''") || result.contains("\\'")) {
+            throw new BaseException("parse error");
+        }
+        return result;
     }
 
     @SuppressWarnings("unchecked")
@@ -288,7 +293,7 @@ public final class SqlBuilder {
         if (result == null) {
             return valueHandler(null);
         }
-        return "'" + result.replaceAll("'", "''") + "'";
+        return "'" + result.replace("'", "''") + "'";
     }
 
     private String inHandler(String key, Object value, boolean isNot) {
