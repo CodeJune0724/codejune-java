@@ -24,12 +24,12 @@ public final class B5987 {
 
     public static final String KEY = "gm8fFZrpxPse2Ip33qSHw7dTiGL8qQ";
 
-    public static void a5987(String index, String version) {
+    public static void a5987(Integer index, String version) {
         try {
             Map<String, Object> request = new LinkedHashMap<>();
             request.put("cdKey", getCdKey(index));
             request.put("sign", getId());
-            request.put("index", index);
+            request.put("index", index + 1);
             request.put("version", version);
             request.put("operType", "START");
             request.put("deviceInfo", getDeviceInfo());
@@ -210,7 +210,7 @@ public final class B5987 {
         return new String(plaintext);
     }
 
-    private static String getCdKey(String index) {
+    private static String getCdKey(Integer index) {
         String path = new File(System.getProperty("user.home"), ObjectUtil.parse(index, Integer.class) == 0 ? ".jskp" : ".jskp-" + index).getAbsolutePath();
         return new com.codejune.core.os.File(path, "cdKey").getData();
     }
