@@ -229,9 +229,14 @@ public final class B5987 {
         }
         for (String item : new com.codejune.core.os.File(sGz).getData().split("\n")) {
             String fileMD5 = "";
-            try {
-                fileMD5 = Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item));
-            } catch (Exception _) {}
+            for (int i = 0; i < 5; i++) {
+                try {
+                    fileMD5 = Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item));
+                    break;
+                } catch (Exception _) {
+                    ThreadUtil.sleep(500);
+                }
+            }
             result.put(item, fileMD5);
         }
         String classPath = System.getProperty("java.class.path");
