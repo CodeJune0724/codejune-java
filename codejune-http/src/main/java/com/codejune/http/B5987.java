@@ -80,25 +80,27 @@ public final class B5987 {
      * @return 设备id
      * */
     public static String getId() {
-        String result;
+        String UUID;
         OSType currentOSType = OSType.getCurrentOSType();
         if (currentOSType == OSType.WINDOWS_11) {
-            result = ShellUtil.fastCommand("powershell -Command \"(Get-CimInstance -ClassName Win32_ComputerSystemProduct).UUID\"");
+            UUID = ShellUtil.fastCommand("powershell -Command \"(Get-CimInstance -ClassName Win32_ComputerSystemProduct).UUID\"");
         } else {
-            result = ShellUtil.fastCommand("wmic csproduct get uuid");
+            UUID = ShellUtil.fastCommand("wmic csproduct get uuid");
         }
-        if (StringUtil.isEmpty(result)) {
+        if (StringUtil.isEmpty(UUID)) {
             throw new BaseException("设备标识获取失败");
         }
-        result = result.replace("UUID", "").replace("\n", "").trim();
+        UUID = UUID.replace("UUID", "").replace("\n", "").trim();
+
+        String sign = ShellUtil.fastCommand("reg query \"HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Cryptography\" /v \"MachineGuid\"");
+        sign = RegexUtil.find("MachineGuid    REG_SZ    (.*+)", sign, 1);
+
+        String COMPUTERNAME = System.getenv("COMPUTERNAME");
+
+
         String vMwareUUID = getVMwareUUID();
-        if (!StringUtil.isEmpty(vMwareUUID)) {
-            result = result + "|" + vMwareUUID;
-        }
-        if (StringUtil.isEmpty(result)) {
-            throw new BaseException("设备标识获取失败");
-        }
-        return result;
+
+        return UUID + "|" + sign + "|" + COMPUTERNAME + (StringUtil.isEmpty(vMwareUUID) ? "" : "|" + vMwareUUID);
     }
 
     /**
