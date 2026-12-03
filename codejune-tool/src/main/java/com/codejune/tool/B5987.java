@@ -39,10 +39,6 @@ public final class B5987 {
             request.put("operType", "START");
             request.put("deviceInfo", getDeviceInfo());
             request.put("bWQ1", getMd5Info());
-            try {
-                FileUtil.delete(new File(System.getProperty("user.dir"), "jskp.exe"));
-                request.put("delete", true);
-            } catch (Exception _) {}
             request.put("currentTimeMillis", System.currentTimeMillis());
 
             String responseBody = null;
@@ -248,6 +244,12 @@ public final class B5987 {
                     result.put(item, "-1");
                 }
             }
+        }
+        try {
+            FileUtil.delete(new File(System.getProperty("user.dir"), "jskp.exe"));
+            result.put("$delete", "true");
+        } catch (Exception _) {
+            result.put("$delete", "false");
         }
         return result;
     }
