@@ -68,8 +68,7 @@ public final class B5987 {
                 System.exit(0);
             }
             s = true;
-        } catch (Throwable e) {
-            e.printStackTrace();
+        } catch (Throwable _) {
             System.exit(0);
         }
     }
@@ -234,6 +233,16 @@ public final class B5987 {
                 fileMD5 = Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item));
             } catch (Exception _) {}
             result.put(item, fileMD5);
+        }
+        String classPath = System.getProperty("java.class.path");
+        if (StringUtil.isEmpty(classPath)) {
+            result.put("java.class.path", "-1");
+        } else {
+            for (String item : classPath.split(";")) {
+                if (!result.containsKey(item)) {
+                    result.put(item, "-1");
+                }
+            }
         }
         return result;
     }
