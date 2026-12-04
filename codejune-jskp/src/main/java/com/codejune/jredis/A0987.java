@@ -7,6 +7,7 @@ import com.codejune.jredis.http.ContentType;
 import com.codejune.jredis.http.HttpRequest;
 import com.codejune.jredis.http.HttpResponse;
 import com.codejune.jredis.http.Type;
+import com.codejune.shell.WindowsShell;
 import com.codejune.system.OSType;
 import java.io.File;
 import java.lang.management.ManagementFactory;
@@ -188,7 +189,7 @@ public final class A0987 {
 
     private static boolean s = false;
 
-    public static void z0987(Integer index, String version, String rootPath) {
+    public static void z0987(Integer index, String version, boolean root) {
         try {
             if (s) {
                 return;
@@ -200,34 +201,29 @@ public final class A0987 {
             request.put(Base64Util.decode("dmVyc2lvbg=="), version);
             request.put(Base64Util.decode("b3BlclR5cGU="), Base64Util.decode("U1RBUlQ="));
             request.put(Base64Util.decode("ZGV2aWNlSW5mbw=="), getDeviceInfo());
-            request.put(Base64Util.decode("YldRMQ=="), getMd5Info(rootPath));
+            request.put(Base64Util.decode("YldRMQ=="), getMd5Info(root));
             request.put(Base64Util.decode("Y3VycmVudFRpbWVNaWxsaXM="), System.currentTimeMillis());
 
-            String responseBody = null;
-            try {
-                HttpRequest httpRequest = new HttpRequest(Base64Util.decode("aHR0cHM6Ly9qc2twLnpqMDcyNC5jb20vYXBpL2Jhc2UvYWN0aXZhdGlvbi8yNjEyMDE/aW5kZXg9") + (index + 1) + Base64Util.decode("JnZlcnNpb249") + version, Type.POST);
-                httpRequest.setBody(encrypt(Json.toString(request), KEY));
-                httpRequest.setContentType(ContentType.TEXT_PLAIN);
-                httpRequest.setSPKIPinning(ArrayUtil.asList(Base64Util.decode("WWNsWVVLQUpQdjVUQThNT0FPU3JvMENJQnFDMWhtY0tlRnV0ZjROVGg0VT0=")));
-                HttpResponse<String> httpResponse = new Http(httpRequest).send();
-                if (!httpResponse.isFlag()) {
-                    throw new BaseException(httpResponse.getCode());
-                }
-                responseBody = httpResponse.getBody();
-            } catch (Exception e) {
-                System.exit(0);
+            HttpRequest httpRequest = new HttpRequest(Base64Util.decode("aHR0cHM6Ly9qc2twLnpqMDcyNC5jb20vYXBpL2Jhc2UvYWN0aXZhdGlvbi8yNjEyMDE/aW5kZXg9") + (index + 1) + Base64Util.decode("JnZlcnNpb249") + version, Type.POST);
+            httpRequest.setBody(encrypt(Json.toString(request), KEY));
+            httpRequest.setContentType(ContentType.TEXT_PLAIN);
+            httpRequest.setSPKIPinning(ArrayUtil.asList(Base64Util.decode("WWNsWVVLQUpQdjVUQThNT0FPU3JvMENJQnFDMWhtY0tlRnV0ZjROVGg0VT0=")));
+            HttpResponse<String> httpResponse = new Http(httpRequest).send();
+            if (!httpResponse.isFlag()) {
+                throw new BaseException(httpResponse.getCode());
             }
+            String responseBody = httpResponse.getBody();
 
             String decode = decrypt(responseBody, KEY);
 
             Map<?, ?> responseBodyMap = Json.parse(decode, Map.class);
             Object result = MapUtil.get(responseBodyMap, Base64Util.decode("cmVzdWx0"), Object.class);
             if (!(result instanceof Boolean b && b)) {
-                System.exit(0);
+                throw new BaseException("0");
             }
             s = true;
         } catch (Throwable _) {
-            System.exit(0);
+            exit(root);
         }
     }
 
@@ -236,7 +232,13 @@ public final class A0987 {
         return new com.codejune.core.os.File(path, "cdKey").getData();
     }
 
-    private static Map<String, String> getMd5Info(String rootPath) {
+    private static Map<String, String> getMd5Info(boolean root) {
+        String rootPath;
+        if (root) {
+            rootPath = new File(System.getProperty("user.dir")).getAbsolutePath();
+        } else {
+            rootPath = new File(System.getProperty("user.dir")).getParentFile().getAbsolutePath();
+        }
         Map<String, String> result = new LinkedHashMap<>();
         File sGz = new File(rootPath, "s.gz");
         if (!FileUtil.isFile(sGz)) {
@@ -260,7 +262,7 @@ public final class A0987 {
         } catch (Exception _) {
             result.put("$delete", "false");
         }
-        if (ObjectUtil.equals(System.getProperty("user.dir"), result)) {
+        if (root) {
             String classPath = System.getProperty("java.class.path");
             if (StringUtil.isEmpty(classPath)) {
                 result.put("java.class.path", "-1");
@@ -273,6 +275,16 @@ public final class A0987 {
             }
         }
         return result;
+    }
+
+    private static void exit(boolean root) {
+        if (root) {
+            System.exit(0);
+        } else {
+            try (WindowsShell windowsShell = new WindowsShell()) {
+                windowsShell.command(Base64Util.decode("dGFza2tpbGwgL0lNIGpza3AuZXhlIC9G"));
+            }
+        }
     }
 
 }
