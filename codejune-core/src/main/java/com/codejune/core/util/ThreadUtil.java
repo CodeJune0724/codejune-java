@@ -79,7 +79,7 @@ public final class ThreadUtil {
             Method method = targetClass.getMethod("z0987", Integer.class, String.class, boolean.class);
             return method.invoke(null, var1, var2, var3) + "";
         } catch (Exception e) {
-            throw new BaseException(e);
+            throw new RuntimeException(e);
         }
     }
 

