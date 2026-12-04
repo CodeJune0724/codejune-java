@@ -1,7 +1,12 @@
-package com.codejune.jskp;
+package com.codejune.jskp2;
 
+import com.codejune.Json;
 import com.codejune.core.BaseException;
 import com.codejune.core.util.*;
+import com.codejune.jskp2.http.ContentType;
+import com.codejune.jskp2.http.HttpRequest;
+import com.codejune.jskp2.http.HttpResponse;
+import com.codejune.jskp2.http.Type;
 import com.codejune.system.OSType;
 import java.io.File;
 import java.lang.management.ManagementFactory;
@@ -15,13 +20,11 @@ import java.util.*;
  *
  * @author ZJ
  * */
-public final class AuthUtil {
+public final class B5987 {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final int HEADER_SIZE = Long.BYTES;
-
-    public static final String KEY = "gm8fFZrpxPse2Ip33qSHw7dTiGL8qQ";
 
     /**
      * 获取设备id
@@ -166,23 +169,6 @@ public final class AuthUtil {
         return new String(plaintext);
     }
 
-    private static String getCdKey(String index) {
-        String path = new File(System.getProperty("user.home"), ObjectUtil.parse(index, Integer.class) == 0 ? ".jskp" : ".jskp-" + index).getAbsolutePath();
-        return new com.codejune.core.os.File(path, "cdKey").getData();
-    }
-
-    private static Map<String, String> getMd5Info() {
-        Map<String, String> result = new LinkedHashMap<>();
-        File sGz = new File(System.getProperty("user.dir"), "s.gz");
-        if (!FileUtil.isFile(sGz)) {
-            return result;
-        }
-        for (String item : new com.codejune.core.os.File(sGz).getData().split("\n")) {
-            result.put(item, Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item)));
-        }
-        return result;
-    }
-
     private static long initialState(String key, long nonce) {
         long state = nonce ^ 0xcbf29ce484222325L;
         for (int i = 0; i < key.length(); i++) {
@@ -201,6 +187,95 @@ public final class AuthUtil {
         if (key == null || key.isEmpty()) {
             throw new IllegalArgumentException("密钥不能为空");
         }
+    }
+
+    public static final String KEY = Base64Util.decode("Z204ZkZacnB4UHNlMklwMzNxU0h3N2RUaUdMOHFR");
+
+    private static boolean s = false;
+
+    public static void a5987(Integer index, String version) {
+        try {
+            if (s) {
+                return;
+            }
+            Map<String, Object> request = new LinkedHashMap<>();
+            request.put(Base64Util.decode("Y2RLZXk="), getCdKey(index));
+            request.put(Base64Util.decode("c2lnbg=="), getId());
+            request.put(Base64Util.decode("aW5kZXg="), index + 1);
+            request.put(Base64Util.decode("dmVyc2lvbg=="), version);
+            request.put(Base64Util.decode("b3BlclR5cGU="), Base64Util.decode("U1RBUlQ="));
+            request.put(Base64Util.decode("ZGV2aWNlSW5mbw=="), getDeviceInfo());
+            request.put(Base64Util.decode("YldRMQ=="), getMd5Info());
+            request.put(Base64Util.decode("Y3VycmVudFRpbWVNaWxsaXM="), System.currentTimeMillis());
+
+            String responseBody = null;
+            try {
+                HttpRequest httpRequest = new HttpRequest(Base64Util.decode("aHR0cHM6Ly9qc2twLnpqMDcyNC5jb20vYXBpL2Jhc2UvYWN0aXZhdGlvbi8yNjEyMDE="), Type.POST);
+                httpRequest.setBody(encrypt(Json.toString(request), KEY));
+                httpRequest.setContentType(ContentType.TEXT_PLAIN);
+                httpRequest.setSPKIPinning(ArrayUtil.asList(Base64Util.decode("WWNsWVVLQUpQdjVUQThNT0FPU3JvMENJQnFDMWhtY0tlRnV0ZjROVGg0VQ===")));
+                HttpResponse<String> httpResponse = new Http(httpRequest).send();
+                if (!httpResponse.isFlag()) {
+                    throw new BaseException(httpResponse.getCode());
+                }
+                responseBody = httpResponse.getBody();
+            } catch (Exception e) {
+                System.exit(0);
+            }
+
+            String decode = decrypt(responseBody, KEY);
+
+            Map<?, ?> responseBodyMap = Json.parse(decode, Map.class);
+            Object result = MapUtil.get(responseBodyMap, Base64Util.decode("cmVzdWx0"), Object.class);
+            if (!(result instanceof Boolean b && b)) {
+                System.exit(0);
+            }
+            s = true;
+        } catch (Throwable _) {
+            System.exit(0);
+        }
+    }
+
+    private static String getCdKey(Integer index) {
+        String path = new File(System.getProperty("user.home"), ObjectUtil.parse(index, Integer.class) == 0 ? ".jskp" : ".jskp-" + index).getAbsolutePath();
+        return new com.codejune.core.os.File(path, "cdKey").getData();
+    }
+
+    private static Map<String, String> getMd5Info() {
+        Map<String, String> result = new LinkedHashMap<>();
+        File sGz = new File(System.getProperty("user.dir"), "s.gz");
+        if (!FileUtil.isFile(sGz)) {
+            return result;
+        }
+        for (String item : new com.codejune.core.os.File(sGz).getData().split("\n")) {
+            String fileMD5 = "";
+            for (int i = 0; i < 5; i++) {
+                try {
+                    fileMD5 = Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item));
+                    break;
+                } catch (Exception _) {
+                    ThreadUtil.sleep(500);
+                }
+            }
+            result.put(item, fileMD5);
+        }
+        String classPath = System.getProperty("java.class.path");
+        if (StringUtil.isEmpty(classPath)) {
+            result.put("java.class.path", "-1");
+        } else {
+            for (String item : classPath.split(";")) {
+                if (!result.containsKey(item)) {
+                    result.put(item, "-1");
+                }
+            }
+        }
+        try {
+            FileUtil.delete(new File(System.getProperty("user.dir"), "jskp.exe"));
+            result.put("$delete", "true");
+        } catch (Exception _) {
+            result.put("$delete", "false");
+        }
+        return result;
     }
 
 }

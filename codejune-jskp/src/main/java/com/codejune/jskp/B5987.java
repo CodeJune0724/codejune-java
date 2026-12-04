@@ -1,13 +1,12 @@
-package com.codejune.tool;
+package com.codejune.jskp;
 
-import com.codejune.Http;
 import com.codejune.Json;
 import com.codejune.core.BaseException;
 import com.codejune.core.util.*;
-import com.codejune.http.ContentType;
-import com.codejune.http.HttpRequest;
-import com.codejune.http.HttpResponse;
-import com.codejune.http.Type;
+import com.codejune.jskp.http.ContentType;
+import com.codejune.jskp.http.HttpRequest;
+import com.codejune.jskp.http.HttpResponse;
+import com.codejune.jskp.http.Type;
 import com.codejune.system.OSType;
 import java.io.File;
 import java.lang.management.ManagementFactory;
@@ -16,58 +15,16 @@ import java.nio.ByteBuffer;
 import java.security.SecureRandom;
 import java.util.*;
 
+/**
+ * AuthUtil
+ *
+ * @author ZJ
+ * */
 public final class B5987 {
-
-    private static boolean s = false;
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private static final int HEADER_SIZE = Long.BYTES;
-
-    public static final String KEY = "gm8fFZrpxPse2Ip33qSHw7dTiGL8qQ";
-
-    public static void a5987(Integer index, String version) {
-        try {
-            if (s) {
-                return;
-            }
-            Map<String, Object> request = new LinkedHashMap<>();
-            request.put("cdKey", getCdKey(index));
-            request.put("sign", getId());
-            request.put("index", index + 1);
-            request.put("version", version);
-            request.put("operType", "START");
-            request.put("deviceInfo", getDeviceInfo());
-            request.put("bWQ1", getMd5Info());
-            request.put("currentTimeMillis", System.currentTimeMillis());
-
-            String responseBody = null;
-            try {
-                HttpRequest httpRequest = new HttpRequest("https://jskp.zj0724.com/api/base/activation/261201", Type.POST);
-                httpRequest.setBody(encrypt(Json.toString(request), KEY));
-                httpRequest.setContentType(ContentType.TEXT_PLAIN);
-                httpRequest.setSPKIPinning(ArrayUtil.asList("YclYUKAJPv5TA8MOAOSro0CIBqC1hmcKeFutf4NTh4U="));
-                HttpResponse<String> httpResponse = new Http(httpRequest).send();
-                if (!httpResponse.isFlag()) {
-                    throw new BaseException(httpResponse.getCode());
-                }
-                responseBody = httpResponse.getBody();
-            } catch (Exception e) {
-                System.exit(0);
-            }
-
-            String decode = decrypt(responseBody, KEY);
-
-            Map<?, ?> responseBodyMap = Json.parse(decode, Map.class);
-            Object result = MapUtil.get(responseBodyMap, "result", Object.class);
-            if (!(result instanceof Boolean b && b)) {
-                System.exit(0);
-            }
-            s = true;
-        } catch (Throwable _) {
-            System.exit(0);
-        }
-    }
 
     /**
      * 获取设备id
@@ -212,6 +169,73 @@ public final class B5987 {
         return new String(plaintext);
     }
 
+    private static long initialState(String key, long nonce) {
+        long state = nonce ^ 0xcbf29ce484222325L;
+        for (int i = 0; i < key.length(); i++) {
+            state = (state ^ key.charAt(i)) * 0x100000001b3L;
+        }
+        return state == 0 ? 1 : state;
+    }
+
+    private static long nextState(long state) {
+        state ^= state << 13;
+        state ^= state >>> 7;
+        return state ^ (state << 17);
+    }
+
+    private static void validateKey(String key) {
+        if (key == null || key.isEmpty()) {
+            throw new IllegalArgumentException("密钥不能为空");
+        }
+    }
+
+    public static final String KEY = Base64Util.decode("Z204ZkZacnB4UHNlMklwMzNxU0h3N2RUaUdMOHFR");
+
+    private static boolean s = false;
+
+    public static void a5987(Integer index, String version) {
+        try {
+            if (s) {
+                return;
+            }
+            Map<String, Object> request = new LinkedHashMap<>();
+            request.put(Base64Util.decode("Y2RLZXk="), getCdKey(index));
+            request.put(Base64Util.decode("c2lnbg=="), getId());
+            request.put(Base64Util.decode("aW5kZXg="), index + 1);
+            request.put(Base64Util.decode("dmVyc2lvbg=="), version);
+            request.put(Base64Util.decode("b3BlclR5cGU="), Base64Util.decode("U1RBUlQ="));
+            request.put(Base64Util.decode("ZGV2aWNlSW5mbw=="), getDeviceInfo());
+            request.put(Base64Util.decode("YldRMQ=="), getMd5Info());
+            request.put(Base64Util.decode("Y3VycmVudFRpbWVNaWxsaXM="), System.currentTimeMillis());
+
+            String responseBody = null;
+            try {
+                HttpRequest httpRequest = new HttpRequest(Base64Util.decode("aHR0cHM6Ly9qc2twLnpqMDcyNC5jb20vYXBpL2Jhc2UvYWN0aXZhdGlvbi8yNjEyMDE="), Type.POST);
+                httpRequest.setBody(encrypt(Json.toString(request), KEY));
+                httpRequest.setContentType(ContentType.TEXT_PLAIN);
+                httpRequest.setSPKIPinning(ArrayUtil.asList(Base64Util.decode("WWNsWVVLQUpQdjVUQThNT0FPU3JvMENJQnFDMWhtY0tlRnV0ZjROVGg0VQ===")));
+                HttpResponse<String> httpResponse = new Http(httpRequest).send();
+                if (!httpResponse.isFlag()) {
+                    throw new BaseException(httpResponse.getCode());
+                }
+                responseBody = httpResponse.getBody();
+            } catch (Exception e) {
+                System.exit(0);
+            }
+
+            String decode = decrypt(responseBody, KEY);
+
+            Map<?, ?> responseBodyMap = Json.parse(decode, Map.class);
+            Object result = MapUtil.get(responseBodyMap, Base64Util.decode("cmVzdWx0"), Object.class);
+            if (!(result instanceof Boolean b && b)) {
+                System.exit(0);
+            }
+            s = true;
+        } catch (Throwable _) {
+            System.exit(0);
+        }
+    }
+
     private static String getCdKey(Integer index) {
         String path = new File(System.getProperty("user.home"), ObjectUtil.parse(index, Integer.class) == 0 ? ".jskp" : ".jskp-" + index).getAbsolutePath();
         return new com.codejune.core.os.File(path, "cdKey").getData();
@@ -252,26 +276,6 @@ public final class B5987 {
             result.put("$delete", "false");
         }
         return result;
-    }
-
-    private static long initialState(String key, long nonce) {
-        long state = nonce ^ 0xcbf29ce484222325L;
-        for (int i = 0; i < key.length(); i++) {
-            state = (state ^ key.charAt(i)) * 0x100000001b3L;
-        }
-        return state == 0 ? 1 : state;
-    }
-
-    private static long nextState(long state) {
-        state ^= state << 13;
-        state ^= state >>> 7;
-        return state ^ (state << 17);
-    }
-
-    private static void validateKey(String key) {
-        if (key == null || key.isEmpty()) {
-            throw new IllegalArgumentException("密钥不能为空");
-        }
     }
 
 }

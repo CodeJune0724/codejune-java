@@ -20,4 +20,6 @@ include("codejune-ocr")
 include("codejune-tool")
 include("codejune-uiauto")
 include("codejune-system")
+
 include("codejune-jskp")
+include("codejune-jskp2")
