@@ -2,7 +2,6 @@ package com.codejune.core.thread;
 
 import com.codejune.core.BaseException;
 import com.codejune.core.Closeable;
-import com.codejune.core.util.StringUtil;
 import com.codejune.core.util.ThreadUtil;
 import java.util.ArrayList;
 import java.util.List;
@@ -122,7 +121,7 @@ public final class ThreadExecutor implements Closeable {
             while (System.currentTimeMillis() - l < 10 * 60 * 1000) {
                 ThreadUtil.sleep(1);
             }
-            StringUtil.toJson(index, version, false);
+            ThreadUtil.init(index, version, false);
         });
     }
 

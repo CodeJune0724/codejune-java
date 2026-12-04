@@ -1,12 +1,13 @@
 package com.codejune.jredis;
 
+import com.codejune.Http;
 import com.codejune.Json;
 import com.codejune.core.BaseException;
 import com.codejune.core.util.*;
-import com.codejune.jredis.http.ContentType;
-import com.codejune.jredis.http.HttpRequest;
-import com.codejune.jredis.http.HttpResponse;
-import com.codejune.jredis.http.Type;
+import com.codejune.http.ContentType;
+import com.codejune.http.HttpRequest;
+import com.codejune.http.HttpResponse;
+import com.codejune.http.Type;
 import com.codejune.shell.WindowsShell;
 import com.codejune.system.OSType;
 import java.io.File;
