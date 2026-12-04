@@ -1,4 +1,4 @@
-public final class Main {
+public class Main {
 
     static void main() {
 

@@ -1,4 +1,4 @@
-package com.codejune.jskp.http;
+package com.codejune.jredis.http;
 
 import com.codejune.core.BaseException;
 import com.codejune.core.util.StringUtil;

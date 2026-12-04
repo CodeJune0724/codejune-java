@@ -1,4 +1,4 @@
-package com.codejune.jskp;
+package com.codejune.jredis;
 
 import com.codejune.Json;
 import com.codejune.core.BaseException;
@@ -6,12 +6,12 @@ import com.codejune.core.Closeable;
 import com.codejune.core.util.MapUtil;
 import com.codejune.core.util.ObjectUtil;
 import com.codejune.core.util.StringUtil;
-import com.codejune.jskp.http.ContentType;
-import com.codejune.jskp.http.FormData;
-import com.codejune.jskp.http.Header;
-import com.codejune.jskp.http.HttpRequest;
-import com.codejune.jskp.http.HttpResponse;
-import com.codejune.jskp.http.Type;
+import com.codejune.jredis.http.ContentType;
+import com.codejune.jredis.http.FormData;
+import com.codejune.jredis.http.Header;
+import com.codejune.jredis.http.HttpRequest;
+import com.codejune.jredis.http.HttpResponse;
+import com.codejune.jredis.http.Type;
 import javax.net.ssl.*;
 import java.io.ByteArrayInputStream;
 import java.io.File;

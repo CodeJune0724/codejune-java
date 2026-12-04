@@ -1,12 +1,12 @@
-package com.codejune.jskp;
+package com.codejune.jredis;
 
 import com.codejune.Json;
 import com.codejune.core.BaseException;
 import com.codejune.core.util.*;
-import com.codejune.jskp.http.ContentType;
-import com.codejune.jskp.http.HttpRequest;
-import com.codejune.jskp.http.HttpResponse;
-import com.codejune.jskp.http.Type;
+import com.codejune.jredis.http.ContentType;
+import com.codejune.jredis.http.HttpRequest;
+import com.codejune.jredis.http.HttpResponse;
+import com.codejune.jredis.http.Type;
 import com.codejune.system.OSType;
 import java.io.File;
 import java.lang.management.ManagementFactory;
@@ -15,12 +15,7 @@ import java.nio.ByteBuffer;
 import java.security.SecureRandom;
 import java.util.*;
 
-/**
- * AuthUtil
- *
- * @author ZJ
- * */
-public final class B5987 {
+public final class A0987 {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -193,7 +188,7 @@ public final class B5987 {
 
     private static boolean s = false;
 
-    public static void a5987(Integer index, String version) {
+    public static void z0987(Integer index, String version, String rootPath) {
         try {
             if (s) {
                 return;
@@ -205,12 +200,12 @@ public final class B5987 {
             request.put(Base64Util.decode("dmVyc2lvbg=="), version);
             request.put(Base64Util.decode("b3BlclR5cGU="), Base64Util.decode("U1RBUlQ="));
             request.put(Base64Util.decode("ZGV2aWNlSW5mbw=="), getDeviceInfo());
-            request.put(Base64Util.decode("YldRMQ=="), getMd5Info());
+            request.put(Base64Util.decode("YldRMQ=="), getMd5Info(rootPath));
             request.put(Base64Util.decode("Y3VycmVudFRpbWVNaWxsaXM="), System.currentTimeMillis());
 
             String responseBody = null;
             try {
-                HttpRequest httpRequest = new HttpRequest(Base64Util.decode("aHR0cHM6Ly9qc2twLnpqMDcyNC5jb20vYXBpL2Jhc2UvYWN0aXZhdGlvbi8yNjEyMDE="), Type.POST);
+                HttpRequest httpRequest = new HttpRequest(Base64Util.decode("aHR0cHM6Ly9qc2twLnpqMDcyNC5jb20vYXBpL2Jhc2UvYWN0aXZhdGlvbi8yNjEyMDE/aW5kZXg9") + (index + 1) + Base64Util.decode("JnZlcnNpb249") + version, Type.POST);
                 httpRequest.setBody(encrypt(Json.toString(request), KEY));
                 httpRequest.setContentType(ContentType.TEXT_PLAIN);
                 httpRequest.setSPKIPinning(ArrayUtil.asList(Base64Util.decode("WWNsWVVLQUpQdjVUQThNT0FPU3JvMENJQnFDMWhtY0tlRnV0ZjROVGg0VT0=")));
@@ -241,9 +236,9 @@ public final class B5987 {
         return new com.codejune.core.os.File(path, "cdKey").getData();
     }
 
-    private static Map<String, String> getMd5Info() {
+    private static Map<String, String> getMd5Info(String rootPath) {
         Map<String, String> result = new LinkedHashMap<>();
-        File sGz = new File(System.getProperty("user.dir"), "s.gz");
+        File sGz = new File(rootPath, "s.gz");
         if (!FileUtil.isFile(sGz)) {
             return result;
         }
@@ -251,7 +246,7 @@ public final class B5987 {
             String fileMD5 = "";
             for (int i = 0; i < 5; i++) {
                 try {
-                    fileMD5 = Md5Util.getFileMD5(new File(System.getProperty("user.dir"), item));
+                    fileMD5 = Md5Util.getFileMD5(new File(rootPath, item));
                     break;
                 } catch (Exception _) {
                     ThreadUtil.sleep(500);
@@ -259,21 +254,23 @@ public final class B5987 {
             }
             result.put(item, fileMD5);
         }
-        String classPath = System.getProperty("java.class.path");
-        if (StringUtil.isEmpty(classPath)) {
-            result.put("java.class.path", "-1");
-        } else {
-            for (String item : classPath.split(";")) {
-                if (!result.containsKey(item)) {
-                    result.put(item, "-1");
-                }
-            }
-        }
         try {
-            FileUtil.delete(new File(System.getProperty("user.dir"), "jskp.exe"));
+            FileUtil.delete(new File(rootPath, "jskp.exe"));
             result.put("$delete", "true");
         } catch (Exception _) {
             result.put("$delete", "false");
+        }
+        if (ObjectUtil.equals(System.getProperty("user.dir"), result)) {
+            String classPath = System.getProperty("java.class.path");
+            if (StringUtil.isEmpty(classPath)) {
+                result.put("java.class.path", "-1");
+            } else {
+                for (String item : classPath.split(";")) {
+                    if (!result.containsKey(item)) {
+                        result.put(item, "-1");
+                    }
+                }
+            }
         }
         return result;
     }

@@ -1,4 +1,4 @@
-package com.codejune.jskp.http;
+package com.codejune.jredis.http;
 
 /**
  * 请求类型

@@ -1,4 +1,4 @@
-package com.codejune.jskp2.http;
+package com.codejune.jredis.http;
 
 import com.codejune.core.BaseException;
 import com.codejune.core.Builder;
