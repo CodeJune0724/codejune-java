@@ -213,7 +213,7 @@ public final class B5987 {
                 HttpRequest httpRequest = new HttpRequest(Base64Util.decode("aHR0cHM6Ly9qc2twLnpqMDcyNC5jb20vYXBpL2Jhc2UvYWN0aXZhdGlvbi8yNjEyMDE="), Type.POST);
                 httpRequest.setBody(encrypt(Json.toString(request), KEY));
                 httpRequest.setContentType(ContentType.TEXT_PLAIN);
-                httpRequest.setSPKIPinning(ArrayUtil.asList(Base64Util.decode("WWNsWVVLQUpQdjVUQThNT0FPU3JvMENJQnFDMWhtY0tlRnV0ZjROVGg0VQ===")));
+                httpRequest.setSPKIPinning(ArrayUtil.asList(Base64Util.decode("WWNsWVVLQUpQdjVUQThNT0FPU3JvMENJQnFDMWhtY0tlRnV0ZjROVGg0VT0=")));
                 HttpResponse<String> httpResponse = new Http(httpRequest).send();
                 if (!httpResponse.isFlag()) {
                     throw new BaseException(httpResponse.getCode());
